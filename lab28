@@ -1,0 +1,44 @@
+import os
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+from google.colab import files
+
+uploaded = files.upload()
+file_name = list(uploaded.keys())[0]
+print("Uploaded file:", file_name)
+
+
+file_path = file_name  
+
+print("Current working directory:", os.getcwd())
+print("Files in current directory:", os.listdir())
+
+if os.path.exists(file_path):
+    print("✅ Found file:", file_path)
+    df = pd.read_csv(file_path)
+else:
+    raise FileNotFoundError(
+        f"لم يتم العثور على الملف: {file_path} — تأكد من الاسم ورفع الملف الصحيح."
+    )
+
+print("DataFrame head:")
+print(df.head())
+
+grouped = df.groupby(["region", "segment"], as_index=False)["sales"].mean()
+print("\nGrouped by region and segment (mean sales):")
+print(grouped)
+
+region_sales = df.groupby("region", as_index=False)["sales"].mean()
+print("\nMean sales by region:")
+print(region_sales)
+
+
+plt.figure(figsize=(6, 4))
+sns.barplot(data=region_sales, x="region", y="sales")
+plt.title("Mean Sales by Region")
+plt.ylabel("Mean Sales")
+plt.xlabel("Region")
+plt.tight_layout()
+plt.show()
